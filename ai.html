@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Color Match Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #111;
+        color: white;
+    }
+
+    h1 {
+        margin-top: 20px;
+    }
+
+    #gameBox {
+        width: 300px;
+        height: 200px;
+        margin: 30px auto;
+        border-radius: 10px;
+        border: 4px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    #buttons {
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 10px 15px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    button:hover {
+        opacity: 0.8;
+    }
+
+    #status {
+        margin-top: 20px;
+        font-size: 18px;
+    }
+
+    #timer {
+        font-size: 20px;
+        margin-top: 10px;
+        color: #ffcc00;
+    }
+</style>
+</head>
+<body>
+
+<h1>Color Match Game</h1>
+
+<div id="gameBox">Get Ready...</div>
+
+<div id="buttons"></div>
+
+<div id="timer"></div>
+<div id="status">Streak: 0</div>
+
+<script>
+const colors = [
+    { name: "Red", value: "red" },
+    { name: "Blue", value: "blue" },
+    { name: "Green", value: "green" },
+    { name: "Yellow", value: "yellow" },
+    { name: "Purple", value: "purple" },
+    { name: "Orange", value: "orange" }
+];
+
+let currentColor = null;
+let streak = 0;
+let timer;
+let timeLeft = 1.5;
+
+const gameBox = document.getElementById("gameBox");
+const buttonsDiv = document.getElementById("buttons");
+const statusText = document.getElementById("status");
+const timerText = document.getElementById("timer");
+
+// Create buttons
+colors.forEach(color => {
+    const btn = document.createElement("button");
+    btn.textContent = color.name;
+    btn.style.backgroundColor = color.value;
+    btn.onclick = () => checkAnswer(color.name);
+    buttonsDiv.appendChild(btn);
+});
+
+function newRound() {
+    clearInterval(timer);
+    timeLeft = 1.5;
+
+    currentColor = colors[Math.floor(Math.random() * colors.length)];
+
+    // Show color visually but text randomly (makes it harder)
+    const randomText = colors[Math.floor(Math.random() * colors.length)].name;
+
+    gameBox.style.backgroundColor = currentColor.value;
+    gameBox.textContent = randomText;
+
+    startTimer();
+}
+
+function startTimer() {
+    timerText.textContent = `Time: ${timeLeft.toFixed(1)}s`;
+
+    timer = setInterval(() => {
+        timeLeft -= 0.1;
+        timerText.textContent = `Time: ${timeLeft.toFixed(1)}s`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            streak = 0;
+            statusText.textContent = "Too slow! Streak reset.";
+            setTimeout(newRound, 800);
+        }
+    }, 100);
+}
+
+function checkAnswer(answer) {
+    clearInterval(timer);
+
+    if (answer === currentColor.name) {
+        streak++;
+        statusText.textContent = `Correct! Streak: ${streak}`;
+    } else {
+        streak = 0;
+        statusText.textContent = "Wrong! Streak reset.";
+    }
+
+    if (streak >= 5) {
+        statusText.textContent = "🎉 You Win! 5 in a row!";
+        streak = 0;
+        setTimeout(newRound, 1500);
+    } else {
+        setTimeout(newRound, 600);
+    }
+}
+
+// Start game
+setTimeout(newRound, 1000);
+</script>
+
+</body>
+</html>
